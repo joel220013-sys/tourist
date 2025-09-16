@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🚨 Authority Dashboard – Smart Tourist Safety</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      background: #25282a;
+      color: #222;
+    }
+    header {
+      background: linear-gradient(90deg, #0b6df0 60%, #0b8ef0 100%);
+      color: white;
+      padding: 20px 32px;
+      font-weight: 700;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      box-shadow: 0 2px 8px rgba(11,109,240,0.08);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 32px auto 0 auto;
+      padding: 0 16px 32px 16px;
+    }
+    /* MAP */
+    .map-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 6px 24px rgba(11,109,240,0.10);
+      padding: 0;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    #map {
+      width: 100%;
+      height: 340px;
+      border-radius: 18px 18px 0 0;
+      box-shadow: none;
+      margin: 0;
+      display: block;
+    }
+    /* CARDS ROW */
+    .cards-row {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+      padding: 0 0 18px 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .card-header {
+      font-weight: 600;
+      font-size: 1.08rem;
+      padding: 16px 20px;
+      border-radius: 14px 14px 0 0;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-header.blue { background: linear-gradient(90deg,#0b6df0 80%,#4fa3ff 100%); color: #fff;}
+    .card-header.red { background: linear-gradient(90deg,#e53935 80%,#ff7675 100%); color: #fff;}
+    .card-header.green { background: linear-gradient(90deg,#43a047 80%,#7be495 100%); color: #fff;}
+    .card-header.orange { background: linear-gradient(90deg,#ff9800 80%,#ffd180 100%); color: #fff;}
+    .card-content {
+      padding: 0 20px 10px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    /* LOG/ALERTS */
+    .log {
+      height: 140px;
+      overflow: auto;
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 0;
+      font-size: 0.98rem;
+    }
+    .alert {
+      padding: 8px 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #fbe9e7;
+      color: #b71c1c;
+      font-weight: 500;
+    }
+    .alert.danger {
+      background: #ffe6e6;
+      color: #8a0606;
+    }
+    .muted {
+      color: #6b7280;
+      font-size: 0.97em;
+    }
+    /* POLICE TEAMS */
+    .police-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #f4f8ff;
+      border-radius: 10px;
+      margin: 10px 0;
+      box-shadow: 0 1px 4px rgba(11,109,240,0.05);
+    }
+    .police-card img {
+      width: 40px;
+      height: 40px;
+    }
+    button {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #d0d5dd;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #e3f0ff;
+      border-color: #0b6df0;
+    }
+    /* LATEST TOURIST INFO */
+    .fullwidth-card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .fullwidth-header {
+      font-weight: 600;
+      font-size: 1.08rem;
+      padding: 16px 20px;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(90deg,#ff9800 80%,#ffd180 100%);
+      color: #fff;
+      letter-spacing: 0.5px;
+      margin-bottom: 0;
+    }
+    .tourist-info-content {
+      padding: 18px 20px 10px 20px;
+      font-size: 1.04rem;
+    }
+    /* TABLE */
+    .tourist-table-container {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+      padding: 18px 20px 24px 20px;
+    }
+    .tourist-table-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #0b6df0;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 0;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 0.98rem;
+    }
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #f4f8ff;
+      color: #0b6df0;
+      font-weight: 600;
+    }
+    /* Responsive */
+    @media (max-width: 1000px) {
+      .cards-row { flex-direction: column; gap: 18px; }
+      .container { padding: 0 4px 24px 4px; }
+    }
+    @media (max-width: 700px) {
+      .map-card, .fullwidth-card, .tourist-table-container { padding: 0; }
+      .card-content, .tourist-info-content, .tourist-table-container { padding: 10px; }
+      .card-header, .fullwidth-header { padding: 12px 10px; }
+      th, td { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+<header>🚨 Authority Dashboard – Smart Tourist Safety</header>
+<div class="container">
+  <!-- MAP -->
+  <div class="map-card">
+    <div class="card-header blue" style="border-radius: 18px 18px 0 0;">🗺 Tourist Locations Map</div>
+    <div id="map"></div>
+  </div>
+
+  <!-- CARDS ROW -->
+  <div class="cards-row">
+    <!-- SOS Alerts -->
+    <div class="card">
+      <div class="card-header red">🚨 SOS Alerts</div>
+      <div class="card-content">
+        <div id="alerts" class="log"><div class="muted">Waiting for SOS…</div></div>
+      </div>
+    </div>
+    <!-- Logged-in Accounts -->
+    <div class="card">
+      <div class="card-header green">👤 Logged-in Accounts</div>
+      <div class="card-content">
+        <div id="loginAccounts" class="log"><div class="muted">No accounts logged in…</div></div>
+      </div>
+    </div>
+    <!-- Police Teams -->
+    <div class="card">
+      <div class="card-header blue">🛡 Police Teams</div>
+      <div class="card-content">
+        <div class="police-card">
+          <img src="https://cdn-icons-png.flaticon.com/512/3050/3050525.png" alt="team"/>
+          <div><strong>Team Alpha</strong><br><small class="muted">Status: On Duty</small></div>
+          <button onclick="dispatchTeam('Alpha')">Dispatch</button>
+        </div>
+        <div class="police-card">
+          <img src="https://cdn-icons-png.flaticon.com/512/3050/3050508.png" alt="team"/>
+          <div><strong>Team Bravo</strong><br><small class="muted">Status: Available</small></div>
+          <button onclick="dispatchTeam('Bravo')">Dispatch</button>
+        </div>
+        <!-- Police Control Room Button -->
+        <div style="text-align:center; margin-top:18px;">
+          <button onclick="sendPoliceEmail()" style="width:80%;font-size:1.1em;background:#0b6df0;color:#fff;">
+            📧 Email Police Control Room
+          </button>
+        </div>
+        <div id="dispatchLog" class="log" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest Tourist Locations Table -->
+  <div class="tourist-table-container">
+    <div class="tourist-table-title">Latest Tourist Locations</div>
+    <table id="locTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Latitude</th>
+          <th>Longitude</th>
+          <th>Time</th>
+          <th>Contact</th>
+          <th>Gmail</th>
+          <th>Geofence</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- E-FIR Button -->
+  <button onclick="showEFIRModal()" style="width:100%;margin:12px 0;font-size:1.08em;background:#e63946;color:#fff;">
+    📝 Generate E-FIR for Missing Person
+  </button>
+
+  <!-- Tourist Info Card (initially hidden) -->
+  <div id="touristInfo" class="fullwidth-card"></div>
+</div>
+
+<div id="efirModal" style="
+  display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:9999;
+  background:rgba(10,24,48,0.55); backdrop-filter: blur(2px);
+  align-items:center; justify-content:center;
+">
+  <div style="
+    background: #fff;
+    box-shadow: 0 8px 32px rgba(230,57,70,0.18);
+    border-radius: 18px;
+    max-width: 400px;
+    width:90vw;
+    padding: 32px 24px 24px 24px;
+    position:relative;
+    color: #222;
+    animation: fadeInUp 0.7s;
+    text-align:left;
+  ">
+    <h3 style="margin-top:0; color:#e63946;">Automated E-FIR Generation</h3>
+    <label>Name of Missing Person:<br>
+      <input id="efirName" style="width:100%;margin-bottom:10px;">
+    </label>
+    <label>Last Known Location:<br>
+      <input id="efirLocation" style="width:100%;margin-bottom:10px;">
+    </label>
+    <label>Contact Number:<br>
+      <input id="efirContact" style="width:100%;margin-bottom:10px;">
+    </label>
+    <label>Additional Details:<br>
+      <textarea id="efirDetails" style="width:100%;height:60px;margin-bottom:10px;"></textarea>
+    </label>
+    <button onclick="submitEFIR()" style="
+      background: linear-gradient(90deg,#e63946,#ff758c);
+      color: #fff; border:none; border-radius:8px; padding:10px 24px; font-weight:600; font-size:1rem; cursor:pointer;
+    ">Submit E-FIR</button>
+    <button onclick="closeEFIRModal()" style="
+      margin-top:12px;
+      background: linear-gradient(90deg, #0b6df0 0%, #43e97b 100%);
+      color: #fff; border:none; border-radius:8px; padding:8px 18px; font-weight:600; font-size:1rem; cursor:pointer;
+    ">Cancel</button>
+    <div id="efirStatus" style="margin-top:12px;color:#e63946;font-weight:600;"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<script>
+  const map = L.map('map').setView([20.59, 78.96], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+  showHeatMap(); // <-- Add this line
+
+  const markers = {};
+  let authorityPolylines = {};
+
+  async function fetchLocations() {
+    const res = await fetch('/api/locations/latest');
+    const locs = await res.json();
+
+    locs.forEach(u => {
+      if (u.lat == null || u.lng == null) return;
+      if (markers[u.user]) map.removeLayer(markers[u.user]);
+      markers[u.user] = L.marker([u.lat, u.lng]).addTo(map)
+        .bindPopup(`<b>${u.user}</b><br>${u.time}`);
+    });
+
+    // Center map on the last location if available
+    if (locs.length > 0) {
+      const last = locs[locs.length - 1];
+      map.setView([last.lat, last.lng], 12);
+    }
+  }
+
+  async function fetchSOS() {
+    const res = await fetch('/api/sos');
+    const sos = await res.json();
+    const box = document.getElementById('alerts');
+    box.innerHTML = '';
+    if (sos.length === 0) {
+      box.innerHTML = '<div class="muted">No SOS yet…</div>';
+      return;
+    }
+    sos.forEach(s => {
+      box.innerHTML += `<div class="alert danger">🚨 <strong>${s.user}</strong> sent SOS at ${s.time} (📞 ${s.phone})</div>`;
+    });
+  }
+
+  async function fetchDispatches() {
+    const res = await fetch('/api/dispatches');
+    const rows = await res.json();
+    const box = document.getElementById('dispatchLog');
+    box.innerHTML = '<div class="muted">Dispatch log:</div>';
+    rows.forEach(d => {
+      box.innerHTML += `<div class="alert">🛡 <strong>${d.team}</strong> dispatched at ${d.time} <span class="muted">${d.note || ''}</span></div>`;
+    });
+  }
+
+  async function fetchLogins() {
+    const res = await fetch('/api/logins');
+    const users = await res.json();
+    const box = document.getElementById('loginAccounts');
+    box.innerHTML = '';
+    if (users.length === 0) {
+      box.innerHTML = '<div class="muted">No accounts logged in…</div>';
+      return;
+    }
+    users.forEach(u => {
+      box.innerHTML += `
+        <div class="alert">
+          👤 <strong>${u.name}</strong> (${u.age})<br>
+          📞 ${u.phone}<br>
+          🏠 ${u.address}<br>
+          🆔 ${u.id}
+        </div>`;
+    });
+  }
+
+  async function dispatchTeam(team) {
+    const note = prompt(`Add a short note for Team ${team} (optional):`, '');
+    const res = await fetch('/api/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ team, note })
+    });
+    const out = await res.json();
+    if (out.status === 'ok') {
+      alert(`✅ Team ${team} dispatched at ${out.time}`);
+      fetchDispatches();
+    } else {
+      alert('Dispatch failed: ' + out.message);
+    }
+  }
+
+  function sendPoliceEmail() {
+    const subject = prompt("Enter subject for Police Control Room email:", "Urgent Alert");
+    const message = prompt("Enter message for Police Control Room:", "");
+    if (!subject || !message) return;
+    fetch('/send_police_email', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({subject, message})
+    })
+    .then(r => r.json())
+    .then(res => {
+      if(res.status === "ok") {
+        alert("Email sent to Police Control Room!");
+      } else {
+        alert("Failed to send email: " + res.message);
+      }
+    });
+  }
+
+  // --- Anomaly Detection ---
+  function detectAnomaliesForAll(paths) {
+    let anomalies = [];
+    for (const tid in paths) {
+      const path = paths[tid];
+      // Sudden drop-off
+      for (let i = 1; i < path.length; i++) {
+        const prev = path[i-1], curr = path[i];
+        const dist = haversine(prev.lat, prev.lng, curr.lat, curr.lng);
+        if (dist > 10) {
+          anomalies.push({user: tid, type: "Sudden Drop-off", time: curr.timestamp});
+        }
+      }
+      // Prolonged inactivity
+      for (let i = 1; i < path.length; i++) {
+        const prev = path[i-1], curr = path[i];
+        if (prev.lat === curr.lat && prev.lng === curr.lng) {
+          const t1 = new Date(prev.timestamp), t2 = new Date(curr.timestamp);
+          if ((t2-t1)/1000/60 > 60) {
+            anomalies.push({user: tid, type: "Prolonged Inactivity", time: curr.timestamp});
+          }
+        }
+      }
+      // Deviation from planned route (if geofence exists)
+      for (let i = 0; i < path.length; i++) {
+        const p = path[i];
+        for (const fence of GEOFENCES) {
+          const dist = haversine(p.lat, p.lng, fence.lat, fence.lng);
+          if (dist > fence.radius) {
+            anomalies.push({user: tid, type: "Deviation from Route", time: p.timestamp, place: fence.name});
+          }
+        }
+      }
+    }
+    return anomalies;
+  }
+
+  // Show anomaly alerts on authority dashboard
+  function showAnomalyAlertsAuthority(anomalies) {
+    let alertBox = document.getElementById("anomalyAlertsAuthority");
+    if (!alertBox) {
+      alertBox = document.createElement("div");
+      alertBox.id = "anomalyAlertsAuthority";
+      alertBox.className = "fullwidth-card";
+      alertBox.innerHTML = `<div class="fullwidth-header" style="background:linear-gradient(90deg,#e63946 80%,#ff758c 100%);">⚠️ Anomaly Alerts</div><div id="anomalyListAuthority" style="padding:18px;"></div>`;
+      document.querySelector(".container").insertBefore(alertBox, document.querySelector(".tourist-table-container"));
+    }
+    const list = alertBox.querySelector("#anomalyListAuthority");
+    if (!anomalies || anomalies.length === 0) {
+      list.innerHTML = "<div style='color:#43e97b;'>No anomalies detected.</div>";
+      return;
+    }
+    list.innerHTML = anomalies.map(a => `<div style="color:#e63946;font-weight:600;">⚠️ ${a.type} for ${a.user} ${a.place ? "at "+a.place : ""} (${a.time || ""})</div>`).join("");
+  }
+
+  // Update drawAllPaths to use anomaly detection
+  async function drawAllPaths() {
+    const res = await fetch('/api/paths');
+    const paths = await res.json();
+    // Remove old polylines
+    Object.values(authorityPolylines).forEach(poly => map.removeLayer(poly));
+    authorityPolylines = {};
+    for (const tid in paths) {
+      const latlngs = paths[tid].map(p => [parseFloat(p.lat), parseFloat(p.lng)]);
+      if (latlngs.length > 1) {
+        authorityPolylines[tid] = L.polyline(latlngs, {color: 'red', weight: 4, dashArray: '8, 12'}).addTo(map);
+      }
+    }
+    // Detect anomalies and show alerts
+    const anomalies = detectAnomaliesForAll(paths);
+    showAnomalyAlertsAuthority(anomalies);
+  }
+
+  async function tick() {
+    try {
+      await Promise.all([
+        fetchLocations(),
+        fetchSOS(),
+        fetchDispatches(),
+        fetchLogins(),
+        drawAllPaths()
+      ]);
+    } catch (e) {
+      console.error('Tick error', e);
+    }
+  }
+
+  tick();
+  setInterval(tick, 5000);
+
+  // Geofence definitions (must match backend)
+  const GEOFENCES = [
+      { name: "North East India", lat: 26.2006, lng: 92.9376, radius: 400 },
+      { name: "Davanagere, Karnataka", lat: 14.4660, lng: 75.9249, radius: 10 },
+      { name: "Bangalore, Karnataka", lat: 12.9716, lng: 77.5946, radius: 15 },
+      { name: "Meghalaya Living Root Bridge", lat: 25.2986, lng: 91.5822, radius: 2 },
+      { name: "Barsey Rhododendron Trek", lat: 27.1167, lng: 88.1167, radius: 3 },
+      { name: "Monpa Trail", lat: 28.6000, lng: 94.2000, radius: 5 },
+      { name: "Nohkalikai Falls, Meghalaya", lat: 25.2667, lng: 91.6936, radius: 3 }
+  ];
+
+  function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = x => x * Math.PI / 180;
+      const dlat = toRad(lat2 - lat1);
+      const dlon = toRad(lon2 - lon1);
+      const a = Math.sin(dlat/2)**2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dlon/2)**2;
+      const c = 2 * Math.asin(Math.sqrt(a));
+      return R * c;
+  }
+
+  function getGeofence(lat, lng) {
+      for (const fence of GEOFENCES) {
+          const dist = haversine(lat, lng, fence.lat, fence.lng);
+          if (dist <= fence.radius) return fence.name;
+      }
+      return "Outside";
+  }
+
+  fetch('/api/locations/latest')
+      .then(res => res.json())
+      .then(data => {
+          const tbody = document.querySelector('#locTable tbody');
+          tbody.innerHTML = '';
+          data.forEach(loc => {
+              const geofence = getGeofence(loc.lat, loc.lng);
+              const row = `<tr>
+                  <td>${loc.user}</td>
+                  <td>${loc.lat}</td>
+                  <td>${loc.lng}</td>
+                  <td>${loc.time}</td>
+                  <td>${loc.contact}</td>
+                  <td>${loc.gmail}</td>
+                  <td>${geofence}</td>
+              </tr>`;
+              tbody.innerHTML += row;
+          });
+      });
+
+  function showEFIRModal() {
+    document.getElementById("efirModal").style.display = "flex";
+    document.getElementById("efirStatus").textContent = "";
+    ["efirName","efirLocation","efirContact","efirDetails"].forEach(id => document.getElementById(id).value = "");
+  }
+
+  function closeEFIRModal() {
+    document.getElementById("efirModal").style.display = "none";
+  }
+
+  function submitEFIR() {
+    const name = document.getElementById("efirName").value.trim();
+    const location = document.getElementById("efirLocation").value.trim();
+    const contact = document.getElementById("efirContact").value.trim();
+    const details = document.getElementById("efirDetails").value.trim();
+    if (!name || !location || !contact) {
+      document.getElementById("efirStatus").textContent = "Please fill all required fields.";
+      return;
+    }
+    fetch("/generate_efir", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ name, location, contact, details })
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res.status === "ok") {
+        document.getElementById("efirStatus").textContent = "E-FIR generated and sent successfully!";
+        setTimeout(closeEFIRModal, 2000);
+      } else {
+        document.getElementById("efirStatus").textContent = "Error: " + res.message;
+      }
+    })
+    .catch(() => {
+      document.getElementById("efirStatus").textContent = "Network error!";
+    });
+  }
+
+  // Add this function in your <script> section
+  async function showHeatMap() {
+    const res = await fetch('/api/locations');
+    const locs = await res.json();
+    const points = locs.map(l => [l.lat, l.lng, 0.5]);
+    if (window.heatLayer) map.removeLayer(window.heatLayer);
+    window.heatLayer = L.heatLayer(points, {radius: 25, blur: 18, maxZoom: 14, gradient: {0.4: 'blue', 0.65: 'lime', 1: 'red'}}).addTo(map);
+  }
+</script>
+</body>
+</html>

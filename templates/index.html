@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Tourist Safety – Tourist</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --primary: #007bff;
+      --danger: #e63946;
+      --navbar-bg: rgba(10, 24, 48, 0.98);
+      --card-bg: rgba(30, 34, 54, 0.82);
+      --card-shadow: 0 8px 32px 0 rgba(31,38,135,0.18);
+      --input-bg: rgba(255,255,255,0.10);
+      --input-focus: #43e97b;
+      --gradient-bg: linear-gradient(135deg, #007bff 0%, #1a1a2e 60%, #e63946 100%);
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #fff;
+      margin: 0;
+      background: url('https://i.cdn.newsbytesapp.com/images/l90420240731202315.jpeg') no-repeat center center fixed;
+      background-size: cover;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(10, 24, 48, 0.65);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .navbar {
+      width: 100%;
+      background: var(--navbar-bg);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      height: 62px;
+      position: relative;
+      z-index: 10;
+    }
+    .navbar-logo {
+      width: 38px;
+      height: 38px;
+      margin-right: 16px;
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      overflow: hidden;
+    }
+    .navbar-logo img {
+      width: 34px;
+      height: 34px;
+      display: block;
+      object-fit: contain;
+    }
+    .navbar-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    /* Registration/Login Page */
+    #authPage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: none;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-box {
+      background: rgba(227, 227, 231, 0.85);
+      padding: 38px 32px 32px 32px;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px 0 rgba(31,38,135,0.25);
+      width: 340px;
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      color: #fff;
+      position: relative;
+      z-index: 2;
+    }
+    .auth-box h1 {
+      text-align: center;
+      margin-bottom: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-size: 1.3rem;
+      color: #5875de;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+    .auth-box input, .auth-box button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      background: var(--input-bg);
+      color: #111;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.04);
+    }
+    .auth-box input:focus {
+      border: 1.5px solid #43e97b;
+      box-shadow: 0 0 8px 1px #43e97b55;
+      background: #111(255,255,255,0.22);
+      color:#111
+    }
+    .auth-box button {
+      background: linear-gradient(90deg, #007bff 0%, #43e97b 100%);
+      color: #111;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 16px;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.10);
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .auth-box button:hover {
+      background: linear-gradient(90deg, #43e97b 0%, #007bff 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0,123,255,0.18);
+    }
+    .switch-link {
+      margin-top: 15px;
+      font-size: 13px;
+      color: #100e0e;
+      font-weight: 500;
+      text-align: center;
+    }
+    .switch-link a {
+      color: #4372e9;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.3s;
+      cursor: pointer;
+    }
+    .switch-link a:hover {
+      color: #007bff;
+      text-decoration: underline;
+    }
+    /* Dashboard */
+    #dashboardPage {
+      display: none;
+      padding: 0;
+      min-height: 100vh;
+      background: none;
+      position: relative;
+      z-index: 2;
+    }
+    .dashboard-container {
+      max-width: 900px;
+      margin: 36px auto 0 auto;
+      padding: 0 12px 32px 12px;
+    }
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .dashboard-header h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 1px;
+      margin: 0;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+    .logout-btn {
+      background: linear-gradient(90deg, #e63946 0%, #ff758c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-left: 32px; /* Ensures button is visible */
+      box-shadow: 0 2px 8px rgba(230,57,70,0.10);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .logout-btn:hover {
+      background: linear-gradient(90deg, #ff758c 0%, #e63946 100%);
+      box-shadow: 0 4px 16px rgba(230,57,70,0.18);
+    }
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      padding: 22px 22px 18px 22px;
+      margin: 18px 0;
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.10);
+      position: relative;
+      overflow: hidden;
+    }
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 1.13rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #43e97b;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card .id-box {
+      background: rgba(255,255,255,0.10);
+      border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      color: #fff;
+      font-size: 1rem;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.06);
+    }
+    .qr {
+      text-align: center;
+      margin-top: 10px;
+    }
+    #map {
+      height: 300px;
+      border-radius: 12px;
+      margin-top: 10px;
+      box-shadow: 0 4px 16px rgba(0,123,255,0.10);
+      border: 1.5px solid rgba(255,255,255,0.10);
+    }
+    .card button, .card .logout-btn {
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.08);
+      outline: none;
+    }
+    .card button {
+      background: linear-gradient(90deg, #007bff 0%, #43e97b 100%);
+      color: #fff;
+      border: none;
+    }
+    .card button:hover {
+      background: linear-gradient(90deg, #43e97b 0%, #007bff 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0,123,255,0.18);
+    }
+    .card button.danger, .logout-btn {
+      background: linear-gradient(90deg, #e63946 0%, #ff758c 100%);
+      color: #fff;
+    }
+    .card button.danger:hover, .logout-btn:hover {
+      background: linear-gradient(90deg, #ff758c 0%, #e63946 100%);
+      color: #fff;
+    }
+    button[disabled] {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+    @media (max-width: 700px) {
+      .dashboard-container {
+        max-width: 100vw;
+        padding: 0 2vw 24px 2vw;
+      }
+      .auth-box {
+        width: 95vw;
+        padding: 22px 6vw 22px 6vw;
+      }
+      .navbar {
+        padding: 0 10px;
+      }
+    }
+
+@keyframes pulseImg {
+  0% { box-shadow: 0 0 0 0 rgba(67,233,123,0.18); }
+  100% { box-shadow: 0 0 32px 8px rgba(67,233,123,0.28); }
+}
+
+/* Add this CSS inside your <style> tag or at the end of it */
+@keyframes btnPop {
+  0% { transform: scale(1); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes btnGlow {
+  0% { box-shadow: 0 0 0 0 rgba(67,233,123,0.10); }
+  100% { box-shadow: 0 0 16px 4px rgba(67,233,123,0.22); }
+}
+button, .place-option, .sub-place-option {
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+button:active, .place-option:active, .sub-place-option:active {
+  animation: btnPop 0.25s;
+}
+button:hover, .place-option:hover, .sub-place-option:hover {
+  animation: btnGlow 0.7s alternate;
+  box-shadow: 0 0 16px 4px rgba(67,233,123,0.22);
+  filter: brightness(1.08);
+}
+button::after, .place-option::after, .sub-place-option::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 0; height: 0;
+  background: rgba(67,233,123,0.18);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, opacity 0.3s;
+  opacity: 0;
+  z-index: 0;
+}
+button:active::after, .place-option:active::after, .sub-place-option:active::after {
+  width: 120%;
+  height: 120%;
+  opacity: 0.18;
+  transition: width 0.2s, height 0.2s, opacity 0.2s;
+}
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar" id="navbar" style="display:none">
+    <div class="navbar-logo">
+      <img src="https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/295f2a6b-d68a-45b8-818c-c6d1cdb617e7.png" alt="App Logo">
+    </div>
+    <span class="navbar-title" data-i18n="site_title">Smart Tourist Safety</span>
+    <select id="langSelect" style="margin-left:20px;">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+    <img id="headerProfilePic" src="" alt="Profile" style="
+      width:38px; height:38px; border-radius:50%; object-fit:cover; margin-left:18px; border:2px solid #43e97b; display:none;
+    ">
+    <button id="profileBtn" style="
+      margin-left:20px;
+      background: linear-gradient(90deg, #007bff 0%, #43e97b 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.08);
+      outline: none;
+    ">Profile</button>
+    <div style="flex:1"></div> <!-- This pushes the next element to the right -->
+    <button class="logout-btn" onclick="logout()" style="
+      background: linear-gradient(90deg, #e63946 0%, #ff758c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(230,57,70,0.10);
+      outline: none;
+    ">Logout</button>
+  </div>
+
+  <!-- Auth Page (Registration/Login) -->
+  <div id="authPage">
+    <div class="auth-box" id="registerBox">
+      <h1 data-i18n="tourist_registration">Tourist Registration</h1>
+      <input id="reg_name" placeholder="Enter Full Name" data-i18n-placeholder="input_name">
+      <input id="reg_age" placeholder="Enter Age" type="number" data-i18n-placeholder="input_age">
+      <input id="reg_phone" placeholder="Enter Phone Number" type="tel" data-i18n-placeholder="input_phone">
+      <input id="reg_address" placeholder="Enter Address" data-i18n-placeholder="input_address">
+      <input id="reg_gmail" placeholder="Enter Gmail Address" type="email" data-i18n-placeholder="input_gmail">
+      <input id="reg_password" placeholder="Password" type="password" required>
+      <input id="reg_confirm" placeholder="Confirm Password" type="password" required>
+      <button onclick="register()" data-i18n="btn_register">Register</button>
+      <div class="switch-link">
+        Already have an account? <a href="#" onclick="showLogin()">Login</a>
+      </div>
+    </div>
+    <div class="auth-box" id="loginBox" style="display:none;">
+      <h1 data-i18n="tourist_login">Tourist Login</h1>
+      <input id="login_gmail" placeholder="Enter Gmail Address" type="email" data-i18n-placeholder="input_gmail">
+      <input id="login_password" placeholder="Password" type="password" required>
+      <button onclick="login()" data-i18n="btn_login">Login</button>
+      <div class="switch-link">
+        Don't have an account? <a href="#" onclick="showRegister()">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboardPage">
+    <div class="dashboard-container">
+      <div class="dashboard-header" style="flex-direction:column;align-items:flex-start;">
+        <h1>Welcome, <span id="touristName"></span></h1>
+        <!-- Place Selection Button: moved here, left-aligned below welcome -->
+        <div id="placeSelectContainer" style="margin-top:10px;display:flex;align-items:center;position:relative;">
+          <button id="placeSelectBtn" style="
+            margin-left:0;
+            background: linear-gradient(90deg, #43cea2 0%, #004aad 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 22px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(67,233,123,0.08);
+            outline: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            position: relative;
+          ">
+            <svg width="28" height="28" style="vertical-align:middle;margin-right:8px;" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="14" cy="14" r="12" stroke="#43cea2" fill="#004aad"/>
+              <path d="M14 8v8l5 3" stroke="#fff"/>
+            </svg>
+            <span id="placeSelectBtnLabel" style="display:inline;">Select Place</span>
+            <svg width="18" height="18" style="vertical-align:middle;margin-left:8px;" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 9 12 12 9"></polyline>
+            </svg>
+          </button>
+          <div id="placeDropdown" style="
+            display:none;
+            position:absolute;
+            top:48px; left:0;
+            z-index:999;
+            background:#fff;
+            border-radius:10px;
+            box-shadow:0 2px 12px rgba(0,0,0,0.12);
+            padding:16px 0;
+            min-width:220px;
+            border:1px solid #eaeaea;
+          ">
+            <button class="place-option" data-type="hiking" style="
+              width:100%;padding:12px 28px;text-align:left;background:none;border:none;font-size:1.08rem;color:#004aad;font-weight:600;cursor:pointer;
+              transition:background 0.2s;
+              display:flex;align-items:center;gap:8px;
+            ">
+              <span style="font-size:1.2em;">🥾</span> Hiking
+            </button>
+            <button class="place-option" data-type="waterplaces" style="
+              width:100%;padding:12px 28px;text-align:left;background:none;border:none;font-size:1.08rem;color:#004aad;font-weight:600;cursor:pointer;
+              transition:background 0.2s;
+              display:flex;align-items:center;gap:8px;
+            ">
+              <span style="font-size:1.2em;">💧</span> Waterplaces
+            </button>
+            <button class="place-option" data-type="places" style="
+              width:100%;padding:12px 28px;text-align:left;background:none;border:none;font-size:1.08rem;color:#004aad;font-weight:600;cursor:pointer;
+              transition:background 0.2s;
+              display:flex;align-items:center;gap:8px;
+            ">
+              <span style="font-size:1.2em;">📍</span> Places
+            </button>
+          </div>
+          <div id="subPlaceDropdown" style="
+            display:none;
+            position:absolute;
+            top:48px; left:230px;
+            z-index:999;
+            background:#fff;
+            border-radius:10px;
+            box-shadow:0 2px 12px rgba(0,0,0,0.12);
+            padding:16px 0;
+            min-width:220px;
+            border:1px solid #eaeaea;
+          ">
+            <!-- Dynamically filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Digital Tourist ID</h3>
+        <button onclick="generateId()">Create Digital ID</button>
+        <div id="idCard" style="display:none" class="id-box">
+          <div style="text-align:center;">
+            <img id="digitalIdPic" src="" alt="Profile" style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid #43e97b; margin-bottom:10px; display:none;">
+          </div>
+          <p><strong>Tourist ID:</strong> <span id="digitalId"></span></p>
+          <p><strong>Name:</strong> <span id="idName"></span></p>
+          <p><strong>Age:</strong> <span id="idAge"></span></p>
+          <p><strong>Phone:</strong> <span id="idPhone"></span></p>
+          <p><strong>Address:</strong> <span id="idAddress"></span></p>
+          <p><strong>Gmail:</strong> <span id="idGmail"></span></p>
+          <p><strong>Blockchain Hash:</strong> <span id="blockchainHash"></span></p>
+          <div class="qr" id="qrcode"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Location & Safety</h3>
+        <button onclick="shareLocation()">Share My Location</button>
+        <button onclick="panicSOS()" class="danger">🚨 Panic SOS</button>
+        <div id="map"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" style="
+    display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:9999;
+    background:rgba(10,24,48,0.55); backdrop-filter: blur(2px);
+    align-items:center; justify-content:center;
+  ">
+    <div style="
+      background: #fff;
+      box-shadow: 0 8px 32px rgba(31,38,135,0.18);
+      border-radius: 22px;
+      max-width: 420px;
+      width:95vw;
+      padding: 36px 32px 28px 32px;
+      position:relative;
+      color: #222;
+      animation: fadeInUp 0.7s;
+      text-align:left;
+    ">
+      <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px;">
+        <img id="modalProfilePic" src="" alt="Profile" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #43e97b;background:#eee;">
+        <div>
+          <h2 style="margin:0;font-size:1.35em;color:#004aad;">Profile</h2>
+          <span style="font-size:0.98em;color:#43e97b;font-weight:600;">Digital Tourist</span>
+        </div>
+      </div>
+      <div id="profileViewModal">
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:600;color:#004aad;">Name:</label>
+          <div style="font-size:1.08em;color:#222;"><span id="profileNameModal"></span></div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:600;color:#004aad;">Age:</label>
+          <div style="font-size:1.08em;color:#222;"><span id="profileAgeModal"></span></div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:600;color:#004aad;">Phone:</label>
+          <div style="font-size:1.08em;color:#222;"><span id="profilePhoneModal"></span></div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:600;color:#004aad;">Address:</label>
+          <div style="font-size:1.08em;color:#222;"><span id="profileAddressModal"></span></div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:600;color:#004aad;">Gmail:</label>
+          <div style="font-size:1.08em;color:#222;"><span id="profileGmailModal"></span></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:18px;">
+          <button onclick="showEditProfileModal()" style="
+            background: linear-gradient(90deg,#004aad,#43cea2);
+            color: #fff; font-weight:700; border:none; border-radius:18px;
+            padding: 10px 24px; font-size:1em; cursor:pointer;
+            box-shadow: 0 2px 8px rgba(0,74,173,0.10);
+            transition: background 0.3s;
+          ">Edit Profile</button>
+          <button onclick="showImageModal()" style="
+            background: linear-gradient(90deg,#43cea2,#004aad);
+            color: #fff; font-weight:700; border:none; border-radius:18px;
+            padding: 10px 24px; font-size:1em; cursor:pointer;
+            box-shadow: 0 2px 8px rgba(67,233,123,0.10);
+            transition: background 0.3s;
+          ">Change Image</button>
+        </div>
+      </div>
+      <form id="profileEditModal" style="display:none;margin-top:12px;">
+        <label style="font-weight:600;color:#004aad;">Name:</label>
+        <input id="editNameModal" placeholder="Name" style="width:100%;margin-bottom:10px;">
+        <label style="font-weight:600;color:#004aad;">Age:</label>
+        <input id="editAgeModal" type="number" placeholder="Age" style="width:100%;margin-bottom:10px;">
+        <label style="font-weight:600;color:#004aad;">Phone:</label>
+        <input id="editPhoneModal" placeholder="Phone" style="width:100%;margin-bottom:10px;">
+        <label style="font-weight:600;color:#004aad;">Address:</label>
+        <input id="editAddressModal" placeholder="Address" style="width:100%;margin-bottom:10px;">
+        <div style="display:flex;gap:12px;margin-top:8px;">
+          <button type="button" onclick="saveProfileModal()" style="
+            background: linear-gradient(90deg,#004aad,#43cea2);
+            color: #fff; font-weight:700; border:none; border-radius:18px;
+            padding: 10px 24px; font-size:1em; cursor:pointer;
+            box-shadow: 0 2px 8px rgba(0,74,173,0.10);
+            transition: background 0.3s;
+          ">Save Changes</button>
+          <button type="button" onclick="cancelEditProfileModal()" style="
+            background: linear-gradient(90deg, #e63946, #ff758c);
+            color:#fff; font-weight:700; border:none; border-radius:18px;
+            padding: 10px 24px; font-size:1em; cursor:pointer;
+          ">Cancel</button>
+        </div>
+      </form>
+      <button onclick="closeProfileModal()" style="
+        margin-top:24px;
+        background: linear-gradient(90deg, #e63946 0%, #ff758c 100%);
+        color: #fff;
+        border: none;
+        border-radius: 18px;
+        padding: 10px 24px;
+        font-weight: 600;
+        font-size: 1em;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(230,57,70,0.10);
+        outline: none;
+        width:100%;
+      ">Close</button>
+    </div>
+  </div>
+
+  <!-- Profile Image Upload Modal -->
+  <div id="imageModal" style="
+    display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:9999;
+    background:rgba(10,24,48,0.55); backdrop-filter: blur(2px);
+    align-items:center; justify-content:center;
+  ">
+    <div style="
+      background: var(--card-bg);
+      box-shadow: var(--card-shadow);
+      border-radius: 18px;
+      max-width: 400px;
+      width:90vw;
+      padding: 32px 24px 24px 24px;
+      position:relative;
+      color: #fff;
+      animation: fadeInUp 0.7s;
+      text-align:center;
+    ">
+      <h3 style="margin-top:0; color:#43e97b;">Upload Profile Image</h3>
+      <input type="file" id="profileImageInput" accept="image/*" style="margin:18px 0;"/>
+      <div id="previewImageBox" style="margin-bottom:18px;"></div>
+      <button onclick="saveProfileImage()" style="
+        background: linear-gradient(90deg,#007bff,#43e97b);
+        color: #fff; border:none; border-radius:8px; padding:10px 24px; font-weight:600; font-size:1rem; cursor:pointer;
+      ">Save & Continue</button>
+      <button onclick="closeImageModal()" style="
+        margin-top:12px;
+        background: linear-gradient(90deg, #e63946 0%, #ff758c 100%);
+        color: #fff; border:none; border-radius:8px; padding:8px 18px; font-weight:600; font-size:1rem; cursor:pointer;
+      ">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Living Root Bridge Modal -->
+  <div id="livingRootBridgeModal" style="
+  display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:99999;
+  background:rgba(10,24,48,0.65); backdrop-filter: blur(2px);
+  align-items:center; justify-content:center;
+  overflow:auto;
+  animation: fadeInModal 0.5s;
+">
+  <div style="
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    border-radius: 18px;
+    max-width: 520px;
+    width:95vw;
+    max-height: 90vh;
+    padding: 32px 24px 24px 24px;
+    position:relative;
+    color: #fff;
+    animation: fadeInUp 0.7s;
+    text-align:center;
+    overflow-y:auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  ">
+    <div style="
+      width:100%;
+      max-width:420px;
+      height:160px;
+      overflow-x:auto;
+      overflow-y:hidden;
+      margin-bottom:18px;
+      border-radius:12px;
+      box-shadow:0 2px 8px rgba(67,233,123,0.12);
+      background:#222;
+      display: flex;
+      align-items: center;
+    ">
+      <img src="https://www.savaari.com/blog/wp-content/uploads/2024/10/east-khasi-hills-meghalaya.webp" alt="Living Root Bridge" style="
+        height:100%;
+        min-width:420px;
+        object-fit: cover;
+        display: block;
+        animation: imgPulse 1.5s infinite alternate;
+      ">
+    </div>
+    <h2 style="color:#43e97b; font-size:1.25em; margin-bottom:10px;">Meghalaya Living Root Bridge</h2>
+    <p style="font-size:1em;color:#eaeaea; text-align:left; margin-bottom:8px;">
+      <span style="color:#43e97b;font-weight:600;">Bioengineering Marvel:</span> The Living Root Bridges of Meghalaya are functional, man-made bridges crafted from the living, growing aerial roots of the Ficus elastica (Indian rubber tree).
+      <br><br>
+      <span style="color:#43e97b;font-weight:600;">Community & Nature:</span> Grown over decades by the indigenous Khasi and Jaintia peoples, these bridges are a testament to sustainable engineering and the harmonious relationship between local communities and nature.
+      <br><br>
+      <span style="color:#43e97b;font-weight:600;">Explore:</span> Discover the unique beauty and resilience of these bridges on your trek.
+    </p>
+    <small style="color:#b2f7ef; font-size:0.95em;">Pictures of Living Root Bridges in Meghalaya, India</small>
+    <button onclick="closeLivingRootBridgeModal()" style="
+      margin-top:18px;
+      background: linear-gradient(90deg, #43e97b 0%, #004aad 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 1em;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.10);
+      outline: none;
+      width:100%;
+      max-width:220px;
+      align-self:center;
+      transition: background 0.2s;
+    ">Close</button>
+  </div>
+</div>
+<style>
+@keyframes imgPulse {
+  0% { box-shadow: 0 0 0 0 rgba(67,233,123,0.10); }
+  100% { box-shadow: 0 0 16px 4px rgba(67,233,123,0.22); }
+}
+@keyframes fadeInModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+</style>
+<!-- Barsey Rhododendron Trek Modal -->
+<div id="barseyModal" style="
+  display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:99999;
+  background:rgba(10,24,48,0.65); backdrop-filter: blur(2px);
+  align-items:center; justify-content:center;
+  overflow:auto;
+  animation: fadeInModal 0.5s;
+">
+  <div style="
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    border-radius: 18px;
+    max-width: 520px;
+    width:95vw;
+    max-height: 90vh;
+    padding: 32px 24px 24px 24px;
+    position:relative;
+    color: #fff;
+    animation: fadeInUp 0.7s;
+    text-align:center;
+    overflow-y:auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  ">
+    <div style="
+      width:100%;
+      max-width:420px;
+      height:160px;
+      overflow-x:auto;
+      overflow-y:hidden;
+      margin-bottom:18px;
+      border-radius:12px;
+      box-shadow:0 2px 8px rgba(67,233,123,0.12);
+      background:#222;
+      display: flex;
+      align-items: center;
+    ">
+      <img src="https://as1.ftcdn.net/jpg/05/96/99/22/1000_F_596992214_3bPAJmmmezRKB40mFLsaoFTt3TsyYMF4.jpg" alt="Barsey Rhododendron Trek" style="
+        height:100%;
+        min-width:420px;
+        object-fit: cover;
+        display: block;
+        animation: imgPulse 1.5s infinite alternate;
+      ">
+    </div>
+    <h2 style="color:#43e97b; font-size:1.25em; margin-bottom:10px;">Barsey Rhododendron Trek, Sikkim</h2>
+    <p style="font-size:1em;color:#eaeaea; text-align:left; margin-bottom:8px;">
+      <span style="color:#43e97b;font-weight:600;">Scenic Trail:</span> The Barsey Rhododendron Trek is a scenic trail in Sikkim, famous for its vibrant rhododendron blooms, serene forests, and sweeping views of Mount Kanchenjunga.<br><br>
+      <span style="color:#43e97b;font-weight:600;">Easy & Rewarding:</span> Perfect for nature lovers and first-time trekkers.<br><br>
+      <span style="color:#43e97b;font-weight:600;">Explore:</span> Experience the beauty of Sikkim’s wilderness on this gentle trek.
+    </p>
+    <small style="color:#b2f7ef; font-size:0.95em;">Pictures of Barsey Rhododendron Trek, Sikkim</small>
+    <button onclick="closeBarseyModal()" style="
+      margin-top:18px;
+      background: linear-gradient(90deg, #43e97b 0%, #004aad 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 1em;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.10);
+      outline: none;
+      width:100%;
+      max-width:220px;
+      align-self:center;
+      transition: background 0.2s;
+    ">Close</button>
+  </div>
+</div>
+<!-- Monpa Trail Modal -->
+<div id="monpaModal" style="
+  display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:99999;
+  background:rgba(10,24,48,0.65); backdrop-filter: blur(2px);
+  align-items:center; justify-content:center;
+  overflow:auto;
+  animation: fadeInModal 0.5s;
+">
+  <div style="
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    border-radius: 18px;
+    max-width: 520px;
+    width:95vw;
+    max-height: 90vh;
+    padding: 32px 24px 24px 24px;
+    position:relative;
+    color: #fff;
+    animation: fadeInUp 0.7s;
+    text-align:center;
+    overflow-y:auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  ">
+    <div style="
+      width:100%;
+      max-width:420px;
+      height:160px;
+      overflow-x:auto;
+      overflow-y:hidden;
+      margin-bottom:18px;
+      border-radius:12px;
+      box-shadow:0 2px 8px rgba(67,233,123,0.12);
+      background:#222;
+      display: flex;
+      align-items: center;
+    ">
+      <img src="https://media.istockphoto.com/id/1177028043/photo/mesmerizing-view-from-siko-dido-fall-on-the-way-menchukha.jpg?s=2048x2048&w=is&k=20&c=hSSgPe2brnoPXbcSknri1LxOJ0z2okPfVzulD-Mi7Lo=" alt="Monpa Trail" style="
+        height:100%;
+        min-width:420px;
+        object-fit: cover;
+        display: block;
+        animation: imgPulse 1.5s infinite alternate;
+      ">
+    </div>
+    <h2 style="color:#43e97b; font-size:1.25em; margin-bottom:10px;">Monpa Trail, Arunachal Pradesh</h2>
+    <p style="font-size:1em;color:#eaeaea; text-align:left; margin-bottom:8px;">
+      <span style="color:#43e97b;font-weight:600;">Cultural & Scenic Journey:</span> The Monpa Trail offers a cultural and scenic journey through Arunachal Pradesh, blending forested paths, mountain views, and traditional Monpa villages.<br><br>
+      <span style="color:#43e97b;font-weight:600;">Adventure & Exploration:</span> Ideal for those seeking both adventure and cultural exploration.<br><br>
+      <span style="color:#43e97b;font-weight:600;">Experience:</span> Discover the unique heritage and landscapes of the Monpa region.
+    </p>
+    <small style="color:#b2f7ef; font-size:0.95em;">Pictures from the Monpa Trail, Arunachal Pradesh</small>
+    <button onclick="closeMonpaModal()" style="
+      margin-top:18px;
+      background: linear-gradient(90deg, #43e97b 0%, #004aad 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 1em;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.10);
+      outline: none;
+      width:100%;
+      max-width:220px;
+      align-self:center;
+      transition: background 0.2s;
+    ">Close</button>
+  </div>
+</div>
+<!-- Davangere Modal -->
+<div id="davangereModal" style="
+  display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:99999;
+  background:rgba(10,24,48,0.65); backdrop-filter: blur(2px);
+  align-items:center; justify-content:center;
+  overflow:auto;
+  animation: fadeInModal 0.5s;
+">
+  <div style="
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    border-radius: 18px;
+    max-width: 520px;
+    width:95vw;
+    max-height: 90vh;
+    padding: 32px 24px 24px 24px;
+    position:relative;
+    color: #fff;
+    animation: fadeInUp 0.7s;
+    text-align:center;
+    overflow-y:auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  ">
+    <div style="
+      width:100%;
+      max-width:420px;
+      height:160px;
+      overflow-x:auto;
+      overflow-y:hidden;
+      margin-bottom:18px;
+      border-radius:12px;
+      box-shadow:0 2px 8px rgba(67,233,123,0.12);
+      background:#222;
+      display: flex;
+      align-items: center;
+    ">
+      <img src="https://thumbs.dreamstime.com/b/davanagere-glass-house-167530300.jpg?w=1400" alt="Davangere" style="
+        height:100%;
+        min-width:420px;
+        object-fit: cover;
+        display: block;
+        animation: imgPulse 1.5s infinite alternate;
+      ">
+    </div>
+    <h2 style="color:#43e97b; font-size:1.25em; margin-bottom:10px;">Davangere, Karnataka</h2>
+    <p style="font-size:1em;color:#eaeaea; text-align:left; margin-bottom:8px;">
+      <span style="color:#43e97b;font-weight:600;">Historical & Geographical Overview:</span> Davangere, located in the central plains of Karnataka, is a rapidly developing city known for its historic textile industry, rich culinary traditions, and position as a central trade hub.<br><br>
+      <span style="color:#43e97b;font-weight:600;">Administrative Importance:</span> It is also the administrative headquarters of the Davangere district.<br><br>
+      <span style="color:#43e97b;font-weight:600;">Explore:</span> Discover the vibrant culture and history of Davangere.
+    </p>
+    <small style="color:#b2f7ef; font-size:0.95em;">Pictures of Davangere, Karnataka</small>
+    <button onclick="closeDavangereModal()" style="
+      margin-top:18px;
+      background: linear-gradient(90deg, #43e97b 0%, #004aad 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 1em;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.10);
+      outline: none;
+      width:100%;
+      max-width:220px;
+      align-self:center;
+      transition: background 0.2s;
+    ">Close</button>
+  </div>
+</div>
+<!-- Nohkalikai Falls Modal -->
+<div id="nohkalikaiModal" style="
+  display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:99999;
+  background:rgba(10,24,48,0.65); backdrop-filter: blur(2px);
+  align-items:center; justify-content:center;
+  overflow:auto;
+  animation: fadeInModal 0.5s;
+">
+  <div style="
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+    border-radius: 18px;
+    max-width: 520px;
+    width:95vw;
+    max-height: 90vh;
+    padding: 32px 24px 24px 24px;
+    position:relative;
+    color: #fff;
+    animation: fadeInUp 0.7s;
+    text-align:center;
+    overflow-y:auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  ">
+    <div style="
+      width:100%;
+      max-width:420px;
+      height:160px;
+      overflow-x:auto;
+      overflow-y:hidden;
+      margin-bottom:18px;
+      border-radius:12px;
+      box-shadow:0 2px 8px rgba(67,233,123,0.12);
+      background:#222;
+      display: flex;
+      align-items: center;
+    ">
+      <img src="https://scontent.fblr20-1.fna.fbcdn.net/v/t1.6435-9/119628127_3265854063532031_2474012911236316564_n.jpg?stp=dst-jpg_s640x640_tt6&_nc_cat=110&ccb=1-7&_nc_sid=3a1ebe&_nc_ohc=a0TKBeN743EQ7kNvwFmhH2u&_nc_oc=AdmhQV49YhUkHIrKawprsMyXgr6dMw7g0pc3C9MMn88hh4M5Jau0PlPEyPD0AK6rYvk&_nc_zt=23&_nc_ht=scontent.fblr20-1.fna&_nc_gid=T5-BmeCMXIWXAk5Lw4o3Uw&oh=00_AfYZBoIKUnJEcVxBI7IKQEn34aq6wNjZAv0dp1ZrNJ048w&oe=68EB37A6" alt="Nohkalikai Falls" style="
+        height:100%;
+        min-width:420px;
+        object-fit: cover;
+        display: block;
+        animation: imgPulse 1.5s infinite alternate;
+      ">
+    </div>
+    <h2 style="color:#43e97b; font-size:1.25em; margin-bottom:10px;">Nohkalikai Falls, Meghalaya</h2>
+    <p style="font-size:1em;color:#eaeaea; text-align:left; margin-bottom:8px;">
+      <span style="color:#43e97b;font-weight:600;">India’s Tallest Plunge Waterfall:</span> Nohkalikai Falls, near Cherrapunji in Meghalaya, drops dramatically from forested cliffs into a deep turquoise pool.<br><br>
+      <span style="color:#43e97b;font-weight:600;">Adventure & Nature:</span> A short hike leads to breathtaking viewpoints, making it a must-visit for nature and adventure lovers.<br><br>
+      <span style="color:#43e97b;font-weight:600;">Explore:</span> Experience the awe-inspiring beauty of Meghalaya’s landscapes.
+    </p>
+    <small style="color:#b2f7ef; font-size:0.95em;">Pictures of Nohkalikai Falls, Meghalaya</small>
+    <button onclick="closeNohkalikaiModal()" style="
+      margin-top:18px;
+      background: linear-gradient(90deg, #43e97b 0%, #004aad 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 1em;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(67,233,123,0.10);
+      outline: none;
+      width:100%;
+      max-width:220px;
+      align-self:center;
+      transition: background 0.2s;
+    ">Close</button>
+  </div>
+</div>
+<script>
+function showBarseyModal() {
+  $("barseyModal").style.display = "flex";
+}
+function closeBarseyModal() {
+  $("barseyModal").style.display = "none";
+}
+function showMonpaModal() {
+  $("monpaModal").style.display = "flex";
+}
+function closeMonpaModal() {
+  $("monpaModal").style.display = "none";
+}
+function showDavangereModal() {
+  $("davangereModal").style.display = "flex";
+}
+function closeDavangereModal() {
+  $("davangereModal").style.display = "none";
+}
+function showNohkalikaiModal() {
+  $("nohkalikaiModal").style.display = "flex";
+}
+function closeNohkalikaiModal() {
+  $("nohkalikaiModal").style.display = "none";
+}
+</script>
+<!-- filepath: c:\Users\Joel Joyson N\OneDrive\Documents\Toursit_app\Toursit_app\Toursit app\templates\index.html -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    let map, marker, currentUser = {}, liveTrackingInterval = null, pathPolyline = null;
+
+    function $(id){ return document.getElementById(id); }
+
+    function showLogin() {
+      $("registerBox").style.display = "none";
+      $("loginBox").style.display = "block";
+    }
+    function showRegister() {
+      $("loginBox").style.display = "none";
+      $("registerBox").style.display = "block";
+    }
+
+    function register(){
+      const name = $("reg_name").value.trim();
+      const age  = $("reg_age").value.trim();
+      const phone = $("reg_phone").value.trim();
+      const address = $("reg_address").value.trim();
+      const gmail = $("reg_gmail").value.trim();
+      const password = $("reg_password").value;
+      const confirm = $("reg_confirm").value;
+      if(!name || !age || !phone || !address || !gmail || !password || !confirm) { alert("Fill all details!"); return; }
+      if(password !== confirm) { alert("Passwords do not match!"); return; }
+      const id = "T-" + Math.floor(Math.random()*1000000);
+      fetch("/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ id, name, age, phone, address, gmail, password })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if(res.status === "ok") {
+          alert("Registration successful! Please login.");
+          showLogin();
+        } else {
+          alert(res.message || "Registration failed!");
+        }
+      })
+      .catch(err => alert("Registration error!"));
+    }
+
+    function login(){
+      const gmail = $("login_gmail").value.trim();
+      const password = $("login_password").value;
+      if(!gmail || !password) { alert("Enter Gmail and Password!"); return; }
+      fetch("/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ gmail, password })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if(res.status === "ok") {
+          currentUser = res.user;
+          $("touristName").textContent = currentUser.name || gmail;
+          $("authPage").style.display = "none";
+          $("dashboardPage").style.display = "block";
+          $("navbar").style.display = "flex";
+          fillProfileModal();
+          updateProfileImages();
+          if (!currentUser.image) showImageModal(); // <-- Show modal if no image
+          initMap();
+          setTimeout(() => map.invalidateSize(), 100);
+          startLiveTracking();
+          drawPath();
+        } else {
+          alert("Wrong Gmail or Password!");
+        }
+      })
+      .catch(err => alert("Login error!"));
+    }
+
+    function logout(){
+      currentUser = {};
+      $("dashboardPage").style.display="none";
+      $("authPage").style.display="flex";
+      $("navbar").style.display = "none";
+      // Reset forms
+      ["reg_name","reg_age","reg_phone","reg_address","reg_gmail","reg_password","reg_confirm","login_gmail","login_password"].forEach(id => { if($(id)) $(id).value = ""; });
+      if(map){ map.remove(); map = null; }
+      stopLiveTracking();
+      showLogin();
+    }
+
+    // FIXED: .then r => r.json()) to .then(r => r.json())
+    function generateId(){
+      const id = currentUser.id || ("T-" + Math.floor(Math.random()*1000000));
+      $("digitalId").textContent = id;
+      $("idName").textContent = currentUser.name;
+      $("idAge").textContent = currentUser.age;
+      $("idPhone").textContent = currentUser.phone;
+      $("idAddress").textContent = currentUser.address;
+      $("idGmail").textContent = currentUser.gmail;
+      fetch("/api/logins")
+        .then(r => r.json())
+        .then(users => {
+          const user = users.find(u => u.id === id);
+          $("blockchainHash").textContent = user && user.blockchain_hash ? user.blockchain_hash : "N/A";
+        });
+      $("idCard").style.display = "block";
+      const qrData = { id, name: currentUser.name, age: currentUser.age, phone: currentUser.phone, address: currentUser.address, gmail: currentUser.gmail };
+      $("qrcode").innerHTML = "";
+      new QRCode($("qrcode"), JSON.stringify(qrData));
+      if (currentUser.image) {
+        $("digitalIdPic").src = currentUser.image;
+        $("digitalIdPic").style.display = "inline-block";
+      }
+    }
+
+    function initMap(){
+      map = L.map('map').setView([20.5937, 78.9629], 5); // Center of India
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+      showHeatMap(); // <-- Add this line
+    }
+
+    function shareLocation(){
+      if(!navigator.geolocation){ alert("Geolocation not supported"); return; }
+      navigator.geolocation.getCurrentPosition(pos=>{
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        if(marker) map.removeLayer(marker);
+        marker = L.marker([lat,lng]).addTo(map).bindPopup("You are here").openPopup();
+        map.setView([lat, lng], 13);
+        // Send selected place info
+        let placeData = {};
+        if (selectedPlace) {
+          placeData = {
+            place_name: selectedPlace.name,
+            place_lat: selectedPlace.lat,
+            place_lng: selectedPlace.lng,
+            place_radius: selectedPlace.radius
+          };
+        }
+        fetch("/location", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ user: currentUser.name, lat, lng, ...placeData })
+        }).then(() => drawPath());
+      }, err=>{
+        alert("Please allow location permission for this site.");
+      });
+    }
+
+    function panicSOS(){
+      alert("SOS Sent!");
+      fetch("/sos", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ user: currentUser.name, phone: currentUser.phone })
+      });
+    }
+
+    function startLiveTracking() {
+      if (liveTrackingInterval) clearInterval(liveTrackingInterval);
+      liveTrackingInterval = setInterval(shareLocation, 10000); // every 10 seconds
+    }
+
+    function stopLiveTracking() {
+      if (liveTrackingInterval) clearInterval(liveTrackingInterval);
+    }
+
+    // FIXED: .then r => r.json()) to .then(r => r.json())
+    function drawPath() {
+      if (!currentUser.id) return;
+      fetch(`/api/path/${currentUser.id}`)
+        .then(r => r.json())
+        .then(path => {
+          if (pathPolyline) { map.removeLayer(pathPolyline); }
+          const latlngs = path.map(p => [parseFloat(p.lat), parseFloat(p.lng)]);
+          if (latlngs.length > 1) {
+            pathPolyline = L.polyline(latlngs, {color: 'red', weight: 4, dashArray: '8, 12'}).addTo(map);
+          }
+          // Detect anomalies and show alerts
+          const anomalies = detectAnomalies(path);
+          showAnomalyAlerts(anomalies);
+        });
+    }
+
+    // --- Anomaly Detection ---
+function detectAnomalies(path) {
+  if (!Array.isArray(path) || path.length < 2) return null;
+  let anomalies = [];
+  // Detect sudden drop-off (large jump in location)
+  for (let i = 1; i < path.length; i++) {
+    const prev = path[i-1], curr = path[i];
+    const dist = haversine(prev.lat, prev.lng, curr.lat, curr.lng);
+    if (dist > 10) { // 10km sudden jump
+      anomalies.push({type: "Sudden Drop-off", index: i, dist, time: curr.timestamp});
+    }
+  }
+  // Detect prolonged inactivity (no movement for >1 hour)
+  for (let i = 1; i < path.length; i++) {
+    const prev = path[i-1], curr = path[i];
+    if (prev.lat === curr.lat && prev.lng === curr.lng) {
+      const t1 = new Date(prev.timestamp), t2 = new Date(curr.timestamp);
+      if ((t2-t1)/1000/60 > 60) { // >60 minutes
+        anomalies.push({type: "Prolonged Inactivity", index: i, time: curr.timestamp});
+      }
+    }
+  }
+  // Detect deviation from planned route (if selectedPlace exists)
+  if (selectedPlace) {
+    for (let i = 0; i < path.length; i++) {
+      const p = path[i];
+      const dist = haversine(p.lat, p.lng, selectedPlace.lat, selectedPlace.lng);
+      if (dist > selectedPlace.radius) {
+        anomalies.push({type: "Deviation from Route", index: i, dist, time: p.timestamp});
+      }
+    }
+  }
+  return anomalies;
+}
+
+// Show anomaly alerts on dashboard
+function showAnomalyAlerts(anomalies) {
+  let alertBox = document.getElementById("anomalyAlerts");
+  if (!alertBox) {
+    alertBox = document.createElement("div");
+    alertBox.id = "anomalyAlerts";
+    alertBox.className = "card";
+    alertBox.innerHTML = `<h3 style="color:#e63946;">Anomaly Alerts</h3><div id="anomalyList"></div>`;
+    document.querySelector(".dashboard-container").insertBefore(alertBox, document.querySelector(".card"));
+  }
+  const list = alertBox.querySelector("#anomalyList");
+  if (!anomalies || anomalies.length === 0) {
+    list.innerHTML = "<div style='color:#43e97b;'>No anomalies detected.</div>";
+    return;
+  }
+  list.innerHTML = anomalies.map(a => `<div style="color:#e63946;font-weight:600;">⚠️ ${a.type} at ${a.time || ""}</div>`).join("");
+}
+    // Show profile modal when Profile button is clicked
+    $("profileBtn").onclick = function() {
+      $("profileModal").style.display = "flex";
+      fillProfileModal();
+      $("profileViewModal").style.display = "block";
+      $("profileEditModal").style.display = "none";
+    };
+
+    function closeProfileModal() {
+      $("profileModal").style.display = "none";
+    }
+
+    function fillProfileModal() {
+      $("profileNameModal").textContent = currentUser.name || "";
+      $("profileAgeModal").textContent = currentUser.age || "";
+      $("profilePhoneModal").textContent = currentUser.phone || "";
+      $("profileAddressModal").textContent = currentUser.address || "";
+      $("profileGmailModal").textContent = currentUser.gmail || ""; // <-- Ensure this line is present
+      $("modalProfilePic").src = currentUser.image || "https://ui-avatars.com/api/?name=" + encodeURIComponent(currentUser.name || "Tourist");
+    }
+
+    function showEditProfileModal() {
+      $("profileViewModal").style.display = "none";
+      $("profileEditModal").style.display = "block";
+      $("editNameModal").value = currentUser.name || "";
+      $("editAgeModal").value = currentUser.age || "";
+      $("editPhoneModal").value = currentUser.phone || "";
+      $("editAddressModal").value = currentUser.address || "";
+    }
+
+    function cancelEditProfileModal() {
+      $("profileEditModal").style.display = "none";
+      $("profileViewModal").style.display = "block";
+    }
+
+    function saveProfileModal() {
+      const name = $("editNameModal").value.trim();
+      const age = $("editAgeModal").value.trim();
+      const phone = $("editPhoneModal").value.trim();
+      const address = $("editAddressModal").value.trim();
+      if (!name || !age || !phone || !address) {
+        alert("Please fill all fields!");
+        return;
+      }
+      fetch("/update_profile", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          id: currentUser.id,
+          name, age, phone, address
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.status === "ok") {
+          currentUser.name = name;
+          currentUser.age = age;
+          currentUser.phone = phone;
+          currentUser.address = address;
+          fillProfileModal();
+          cancelEditProfileModal();
+          $("touristName").textContent = name;
+          alert("Profile updated!");
+        } else {
+          alert("Update failed!");
+        }
+      })
+      .catch(() => alert("Error updating profile!"));
+    }
+
+    function showImageModal() {
+      $("imageModal").style.display = "flex";
+      $("profileImageInput").value = "";
+      $("previewImageBox").innerHTML = "";
+    }
+
+    function closeImageModal() {
+      $("imageModal").style.display = "none";
+    }
+
+    $("profileImageInput").addEventListener("change", function() {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        $("previewImageBox").innerHTML = `<img src="${e.target.result}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #43e97b;">`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function saveProfileImage() {
+      const file = $("profileImageInput").files[0];
+      if (!file) { alert("Please select an image!"); return; }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        fetch("/upload_profile_image", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ id: currentUser.id, image: e.target.result })
+        })
+        .then(r => r.json())
+        .then(res => {
+          if (res.status === "ok") {
+            currentUser.image = res.image_url;
+            updateProfileImages();
+            closeImageModal();
+          } else {
+            alert("Image upload failed!");
+          }
+        })
+        .catch(() => alert("Error uploading image!"));
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateProfileImages() {
+      if (currentUser.image) {
+        $("headerProfilePic").src = currentUser.image;
+        $("headerProfilePic").style.display = "inline-block";
+        $("digitalIdPic").src = currentUser.image;
+        $("digitalIdPic").style.display = "inline-block";
+      }
+    }
+
+    // Geofence definitions for places
+const PLACE_GEOFENCES = {
+  hiking: [
+    {
+      name: "Meghalaya - Living Root Bridge Trek",
+      lat: 25.2986,
+      lng: 91.5822,
+      radius: 2
+    },
+    {
+      name: "Sikkim - Barsey Rhododendron Trek",
+      lat: 27.1167,
+      lng: 88.1167,
+      radius: 3
+    },
+    {
+      name: "Arunachal Pradesh - Monpa Trail",
+      lat: 28.6000,
+      lng: 94.2000,
+      radius: 5
+    }
+  ],
+  waterplaces: [
+    {
+      name: "Nohkalikai Falls, Meghalaya",
+      lat: 25.2667, // Nohkalikai Falls approx
+      lng: 91.6936,
+      radius: 3
+    }
+  ],
+  places: [
+    {
+      name: "Davangere, Karnataka",
+      lat: 14.4660,
+      lng: 75.9249,
+      radius: 10
+    }
+  ]
+};
+
+let selectedPlace = null;
+
+// Show dropdown on button click
+$("placeSelectBtn").onclick = function() {
+  $("placeDropdown").style.display = $("placeDropdown").style.display === "none" ? "block" : "none";
+  $("subPlaceDropdown").style.display = "none";
+};
+
+// Handle main place selection
+document.querySelectorAll(".place-option").forEach(btn => {
+  btn.onclick = function() {
+    const type = btn.getAttribute("data-type");
+    $("subPlaceDropdown").innerHTML = "";
+    if (PLACE_GEOFENCES[type].length === 0) {
+      $("subPlaceDropdown").style.display = "none";
+      return;
+    }
+    PLACE_GEOFENCES[type].forEach(place => {
+      const b = document.createElement("button");
+      b.textContent = place.name;
+      b.className = "sub-place-option";
+      b.style = "width:100%;padding:10px 24px;text-align:left;background:none;border:none;font-size:1rem;color:#004aad;font-weight:600;cursor:pointer;transition:background 0.2s;";
+      b.onclick = function() {
+        selectedPlace = place;
+        $("placeSelectBtnLabel").textContent = place.name;
+        $("placeDropdown").style.display = "none";
+        $("subPlaceDropdown").style.display = "none";
+        enableShareLocation();
+        drawGeofenceOnMap(place);
+        // Show modal if Living Root Bridge is selected
+        if (place.name.includes("Living Root Bridge")) {
+          showLivingRootBridgeModal();
+        }
+        // Show modal if Barsey Rhododendron Trek is selected
+        if (place.name.includes("Barsey Rhododendron Trek")) {
+          showBarseyModal();
+        }
+        // Show modal if Monpa Trail is selected
+        if (place.name.includes("Monpa Trail")) {
+          showMonpaModal();
+        }
+        // Show modal if Davangere is selected
+        if (place.name.includes("Davangere")) {
+          showDavangereModal();
+        }
+        // Show modal if Nohkalikai Falls is selected
+        if (place.name.includes("Nohkalikai Falls")) {
+          showNohkalikaiModal();
+        }
+      };
+      $("subPlaceDropdown").appendChild(b);
+    });
+    $("subPlaceDropdown").style.display = "block";
+  };
+});
+
+// Enable share location only if a place is selected
+function enableShareLocation() {
+  const btn = document.querySelector('button[onclick="shareLocation()"]');
+  if (selectedPlace) {
+    btn.disabled = false;
+    btn.style.opacity = "1";
+  } else {
+    btn.disabled = true;
+    btn.style.opacity = "0.6";
+  }
+}
+
+// On page load, disable share location
+window.onload = function() {
+  enableShareLocation();
+};
+
+// Intercept shareLocation to require place selection
+const originalShareLocation = shareLocation;
+window.shareLocation = function() {
+  if (!selectedPlace) {
+    alert("Please select a place before sharing your location.");
+    return;
+  }
+  originalShareLocation();
+};
+
+// Draw geofence on map
+function drawGeofenceOnMap(place) {
+  if (!window.geofenceCircle) {
+    window.geofenceCircle = null;
+  }
+  if (window.geofenceCircle) {
+    map.removeLayer(window.geofenceCircle);
+  }
+  window.geofenceCircle = L.circle([place.lat, place.lng], {
+    color: "#43e97b",
+    fillColor: "#43e97b",
+
+    fillOpacity: 0.25,
+    radius: place.radius * 1000 // km to meters
+  }).addTo(map);
+  map.setView([place.lat, place.lng], place.radius > 50 ? 10 : 12); // Zoom to place
+}
+
+function showLivingRootBridgeModal() {
+  $("livingRootBridgeModal").style.display = "flex";
+}
+function closeLivingRootBridgeModal() {
+  $("livingRootBridgeModal").style.display = "none";
+}
+
+// Add this function in your <script> section
+async function showHeatMap() {
+  const res = await fetch('/api/locations');
+  const locs = await res.json();
+  // Prepare heatmap points: [lat, lng, intensity]
+  const points = locs.map(l => [l.lat, l.lng, 0.5]);
+  if (window.heatLayer) map.removeLayer(window.heatLayer);
+  window.heatLayer = L.heatLayer(points, {radius: 25, blur: 18, maxZoom: 14, gradient: {0.4: 'blue', 0.65: 'lime', 1: 'red'}}).addTo(map);
+}
+
+// i18n dictionary
+    const translations = {
+      en: {
+        site_title: "Smart Tourist Safety",
+        tourist_registration: "Tourist Registration",
+        tourist_login: "Tourist Login",
+        btn_login: "Login",
+        btn_register: "Register",
+        input_name: "Enter Full Name",
+        input_age: "Enter Age",
+        input_phone: "Enter Phone Number",
+        input_address: "Enter Address",
+        input_gmail: "Enter Gmail Address"
+      },
+      hi: {
+        site_title: "स्मार्ट टूरिस्ट सुरक्षा",
+        tourist_registration: "पर्यटक पंजीकरण",
+        tourist_login: "पर्यटक लॉगिन",
+        btn_login: "लॉगिन",
+        btn_register: "रजिस्टर करें",
+        input_name: "पूरा नाम दर्ज करें",
+        input_age: "आयु दर्ज करें",
+        input_phone: "फोन नंबर दर्ज करें",
+        input_address: "पता दर्ज करें",
+        input_gmail: "जीमेल पता दर्ज करें"
+      }
+    };
+    function setLang(lang) {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (translations[lang][key]) el.textContent = translations[lang][key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (translations[lang][key]) el.placeholder = translations[lang][key];
+      });
+    }
+    document.getElementById("langSelect").addEventListener("change", function() {
+      setLang(this.value);
+    });
+    setLang("en");
+    // Show login by default
+    showLogin();
+  </script>
+</body>
+</html>

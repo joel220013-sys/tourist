@@ -1,0 +1,737 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title data-i18n="site_title">Smart Tourist Safety</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Remixicon for icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #004aad;
+      --secondary: #ffd700;
+      --accent: #43cea2;
+      --danger: #e63946;
+      --light: #fff;
+      --dark: #222;
+      --gradient: linear-gradient(135deg, #004aad 60%, #43cea2 100%);
+      --gradient-yellow: linear-gradient(135deg, #FFD700 60%, #dcd8cc 100%);
+      --gradient-danger: linear-gradient(135deg, #e63946 60%, #c7b2b6 100%);
+      --gradient-green: linear-gradient(135deg, #29bc1e 60%, #43cea2 100%);
+      --shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { height: 100%; min-height: 100vh; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: var(--dark);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      /* Add a semi-transparent black overlay using a linear-gradient */
+      background:
+        linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
+        url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080') center center / cover no-repeat;
+      background-size: cover;
+      background-position: center center;
+    }
+    body::before {
+      content: none !important;
+    }
+
+    /* Animated Gradient Border for Header */
+    @keyframes borderMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(0,74,173,0.95);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      border-bottom: 4px solid transparent;
+   
+      border-image-slice: 1;
+      animation: borderMove 6s linear infinite;
+      background-clip: padding-box;
+      transition: background 0.3s;
+    }
+    .logo {
+      display:flex; align-items:center; gap:12px;
+      font-weight:800; font-size:1.45em; color:var(--light);
+      letter-spacing: 1px;
+      animation: logoPop 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    @keyframes logoPop {
+      0% { transform: scale(0.7) rotate(-10deg); opacity: 0; }
+      60% { transform: scale(1.15) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .logo i {
+      font-size: 2em;
+      color: var(--secondary);
+      animation: iconSpin 2.5s linear infinite;
+    }
+    @keyframes iconSpin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+    .logo span[style*="animation: iconSpin"] {
+      animation-duration: 8s !important; /* Make the globe spin slower */
+    }
+    header nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header nav a {
+      color:var(--light); margin:0 18px; text-decoration:none; font-weight:600; font-size:1.08em; transition:0.3s;
+      position:relative;
+      overflow: hidden;
+    }
+    header nav a:after {
+      content:""; display:block; height:2px; width:0; background:var(--secondary); transition:0.3s; margin:0 auto;
+    }
+    header nav a:hover { color:var(--secondary); }
+    header nav a:hover:after { width:80%; }
+    header nav a {
+      position: relative;
+      z-index: 1;
+    }
+    header nav a::before {
+      content: "";
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 0; height: 0;
+      background: radial-gradient(circle, #ffd70044 0%, transparent 80%);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.4s, height 0.4s;
+      z-index: -1;
+    }
+    header nav a:hover::before {
+      width: 120%;
+      height: 180%;
+    }
+    .lang-select {
+      margin-left: 28px;
+      padding: 8px 18px;
+      border-radius: 20px;
+      border: 1.5px solid var(--primary);
+      font-size: 1em;
+      font-weight: 600;
+      background: var(--light);
+      color: var(--primary);
+      cursor: pointer;
+      transition: border 0.3s, box-shadow 0.3s;
+      box-shadow: 0 2px 8px rgba(0,74,173,0.08);
+    }
+    .lang-select:focus {
+      border-color: var(--secondary);
+      outline: none;
+      box-shadow: 0 0 0 2px #ffd70055;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: var(--light);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-content {
+      margin-top: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 700px;
+      background: rgba(0,0,0,0.18);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 56px 32px 44px 32px;
+      backdrop-filter: blur(2px);
+      animation: fadeInUp 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(60px);}
+      100% { opacity: 1; transform: translateY(0);}
+    }
+    .hero h1 {
+      font-size: 3.3em;
+      margin-bottom: 18px;
+      font-family: 'Poppins', cursive, sans-serif;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      color: var(--secondary);
+      text-shadow: 0 4px 32px rgba(0,0,0,0.35), 0 1px 0 #fff;
+      background: linear-gradient(90deg, var(--secondary) 40%, #fff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      text-transform: uppercase;
+      animation: fadeInDown 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    @keyframes fadeInDown {
+      0% { opacity: 0; transform: translateY(-60px);}
+      100% { opacity: 1; transform: translateY(0);}
+    }
+    .hero p {
+      font-size: 1.35em;
+      margin-bottom: 38px;
+      color: var(--light);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      font-weight: 500;
+      letter-spacing: 1px;
+      animation: fadeInUp 1.5s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    .hero .btn,
+    .btn-get {
+      display: inline-block;
+      padding: 18px 48px;
+      margin: 0;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.18em;
+      transition: 0.4s ease;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.18);
+      background: linear-gradient(135deg, #004aad 0%, #1E3A8A 100%);
+      color: #fff !important;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      letter-spacing: 1px;
+      animation: fadeInUp 1.7s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    .hero .btn:hover,
+    .btn-get:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      background: linear-gradient(135deg, #13151b 0%, #004aad 100%);
+      color: #1f1e23 !important;
+    }
+
+    /* Features Section */
+    .features {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:32px;
+      padding:80px 40px 60px 40px; background:rgba(255,255,255,0.97);
+      margin-top:-60px; position:relative; z-index:2;
+      box-shadow: var(--shadow);
+    }
+    .feature {
+      position:relative; padding:38px 24px 32px 24px; border-radius:18px;
+      text-align:center; box-shadow:0 5px 18px rgba(0,0,0,0.10);
+      color:var(--light); overflow:hidden; min-height:220px;
+      background: var(--gradient);
+      transition:0.3s;
+      animation: fadeInUp 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    .feature h3 { margin:18px 0 10px 0; font-size:1.25em; font-weight:700; }
+    .feature p { font-size:1.05em; }
+    .feature:hover { transform:translateY(-10px) scale(1.03); box-shadow:0 8px 32px rgba(0,0,0,0.18); }
+    .feature:nth-child(2) { background: var(--gradient-yellow); color:var(--primary); }
+    .feature:nth-child(3) { background: var(--gradient-danger); }
+    .feature:nth-child(4) { background: var(--gradient-green); }
+
+    /* About Us Section */
+    #about {
+      padding:80px 40px 60px 40px;
+      background:rgba(255,255,255,0.98);
+      text-align:center; color:var(--dark);
+      box-shadow: var(--shadow);
+      animation: fadeInUp 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    #about h2 { font-size:2.3em; margin-bottom:18px; color:var(--primary); font-weight:800; }
+    #about p { font-size:1.13em; max-width:700px; margin:0 auto; line-height:1.7; }
+
+    /* Footer */
+    footer {
+      text-align:center;
+      background:linear-gradient(90deg,var(--primary),#002366 80%);
+      color:var(--light);
+      padding:22px 10px 18px 10px;
+      font-size:1.08em;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-top: 0;
+      animation: fadeInUp 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      header { padding: 12px 18px; }
+      .hero-content { padding: 32px 10px 24px 10px; }
+      .features, #about { padding: 40px 10px 30px 10px; }
+      .features { grid-template-columns:1fr; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size:2em; }
+      .hero-content { margin-top: 40px; padding: 24px 4px 18px 4px; }
+      .features { gap:18px; }
+      .feature { padding:22px 8px 18px 8px; }
+      #about h2 { font-size:1.5em; }
+      #about p { font-size:1em; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <header>
+    <div class="logo">
+      <span style="font-size:2em; display:inline-block; animation: iconSpin 2.5s linear infinite;">🌍</span>
+      <span data-i18n="site_title">Smart Tourist Safety</span>
+    </div>
+    <nav>
+      <a href="#home" data-i18n="nav_home">Home</a>
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#about" data-i18n="nav_about">About Us</a>
+      <a href="#contact" data-i18n="nav_contact">Contact</a>
+      <select class="lang-select" id="langSelect">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ta">தமிழ்</option>
+      </select>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;">
+      <h1 id="heroTitle" style="
+        font-size:3em;
+        margin-bottom:15px;
+        color:#fff;
+        font-family:'Poppins',sans-serif;
+        font-weight:700;
+        text-align:center;
+        text-shadow:0 4px 32px rgba(0,0,0,0.35),0 1px 0 #222;
+        animation: fadeInDown 1s ease;
+        background:none;
+       -webkit-text-fill-color:unset;
+      ">
+        Safe Journeys Start Here
+      </h1>
+      <p id="heroDesc" style="
+        font-size:1.2em;
+        margin-bottom:30px;
+        color:#fff;
+        font-weight:500;
+        text-align:center;
+        animation: fadeInUp 1.5s ease;
+        letter-spacing:1px;
+      ">
+        AI • Blockchain • Geo-fencing for Tourist Safety
+      </p>
+      <a href="/template" class="btn btn-get" id="btnGetStarted" style="
+        display:inline-block;
+        padding:14px 32px;
+        border-radius:50px;
+        text-decoration:none;
+        font-weight:700;
+        font-size:1em;
+        background:linear-gradient(135deg,#3eb5e3,#2260d3,#1ac3e9);
+        color:#000000;
+        box-shadow:0 6px 15px rgba(0,0,0,0.2);
+        transition:0.4s ease;
+        margin-bottom:10px;
+      ">Get Started</a>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" id="features">
+    <div class="feature">
+      <i class="ri-fingerprint-2-fill" style="font-size:2em;"></i>
+      <h3 data-i18n="feature1_title">Digital Tourist ID</h3>
+      <p data-i18n="feature1_desc">Blockchain-secured identity for every traveler.</p>
+    </div>
+    <div class="feature">
+      <i class="ri-map-pin-5-fill" style="font-size:2em;"></i>
+      <h3 data-i18n="feature2_title">Geo-fencing Alerts</h3>
+      <p data-i18n="feature2_desc">Stay within safe travel zones, get instant warnings.</p>
+    </div>
+    <div class="feature">
+      <i class="ri-alarm-warning-fill" style="font-size:2em;"></i>
+      <h3 data-i18n="feature3_title">Emergency SOS</h3>
+      <p data-i18n="feature3_desc">One-click help with real-time location sharing.</p>
+    </div>
+    <div class="feature">
+      <i class="ri-eye-2-fill" style="font-size:2em;"></i>
+      <h3 data-i18n="feature4_title">Real-Time Monitoring</h3>
+      <p data-i18n="feature4_desc">Authorities track tourists safely and efficiently.</p>
+    </div>
+  </section>
+<!-- Top Destinations Section -->
+<section id="destinations" style="
+  padding:80px 40px 60px 40px;
+  background:rgba(255,255,255,0.98);
+  text-align:center; color:#222;
+  box-shadow: var(--shadow);
+  animation: fadeInUp 1.2s cubic-bezier(.68,-0.55,.27,1.55);
+">
+  <h2 style="font-size:2.3em; margin-bottom:36px; color:#004aad; font-weight:800;">
+    Top Secured Destinations
+  </h2>
+  <div class="destinations-grid">
+
+    <!-- Destination Card -->
+<div class="destinations-grid">
+
+  <div class="destination-wrapper">
+    <div class="destination-card">
+      <img src="https://images.unsplash.com/photo-1625826415766-001bd75aaf52?q=80&w=735&auto=format&fit=crop" alt="Shillong">
+      <div class="destination-info">
+        <h3>Elephant Falls</h3>
+        <p>One of the most scenic waterfalls in Shillong. A peaceful spot with breathtaking views.</p>
+        <div class="stars">⭐⭐⭐⭐☆</div>
+      </div>
+    </div>
+    <div class="place-name">Shillong</div>
+  </div>
+
+  <div class="destination-wrapper">
+    <div class="destination-card">
+      <img src="https://t4.ftcdn.net/jpg/04/43/47/09/360_F_443470910_UrPJBvRTKZ0urW5E4mlPrp9KLszaCxAg.jpg" alt="Arunachal Pradesh">
+      <div class="destination-info">
+        <h3>Thupsung Dharye Link Monastery</h3>
+        <p>A beautiful Buddhist monastery in Arunachal Pradesh, perfect for meditation and culture.</p>
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+      </div>
+    </div>
+    <div class="place-name">Arunachal Pradesh</div>
+  </div>
+
+  <div class="destination-wrapper">
+    <div class="destination-card">
+      <img src="https://www.gokitetours.com/wp-content/uploads/2025/01/Top-10-Must-See-Places-to-Visit-in-North-East-India.webp" alt="Sikkim">
+      <div class="destination-info">
+        <h3>The Buddha Park Of Ravangla</h3>
+        <p>Famous for its giant Buddha statue and panoramic views of the Himalayas.</p>
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+      </div>
+    </div>
+    <div class="place-name">Sikkim</div>
+  </div>
+
+</div>
+</section>
+
+<style>
+.destinations-grid {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.destination-card {
+  position: relative;
+  width: 260px;
+  height: 320px;
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.destination-card:hover {
+  transform: scale(1.05);
+}
+
+.destination-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.4s ease;
+}
+
+.destination-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 18px;
+  background: rgba(0,74,173,0.9);
+  color: #fff;
+  transform: translateY(100%);
+  transition: transform 0.4s ease;
+  text-align: center;
+}
+
+.destination-card:hover .destination-info {
+  transform: translateY(0);
+}
+
+.destination-info h3 {
+  font-size: 1.2em;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.destination-info p {
+  font-size: 0.95em;
+  margin-bottom: 10px;
+}
+
+.stars {
+  font-size: 1.1em;
+  color: gold;
+}
+
+.place-name {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 1.1em;
+  font-weight: bold;
+  color: #004aad; /* primary theme color */
+}
+
+</style>
+  
+  <!-- About Us Section -->
+  <section id="about">
+    <h2 data-i18n="about_title">About Us</h2>
+    <div style="
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 36px 28px 32px 28px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+      box-shadow: 0 8px 32px rgba(0,74,173,0.10), 0 1.5px 8px rgba(67,206,162,0.10);
+      border: 1.5px solid #e0eafc;
+      position: relative;
+      overflow: hidden;
+    ">
+      <div style="
+        position: absolute;
+        top: -40px; left: -40px;
+        width: 120px; height: 120px;
+        background: radial-gradient(circle at 40% 40%, #43cea2 0%, transparent 80%);
+        opacity: 0.18; z-index: 0;
+      "></div>
+      <div style="
+        position: absolute;
+        bottom: -40px; right: -40px;
+        width: 120px; height: 120px;
+        background: radial-gradient(circle at 60% 60%, #004aad 0%, transparent 80%);
+        opacity: 0.13; z-index: 0;
+      "></div>
+      <p data-i18n="about_desc" style="position:relative; z-index:1; font-size:1.13em; color:#222; line-height:1.7;">
+        Smart Tourist Safety is dedicated to ensuring a secure and enjoyable experience for every traveler. 
+        We use AI, Blockchain, and Geo-fencing technologies to protect tourists and provide real-time assistance 
+        for a safe journey anywhere in the world.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <p data-i18n="footer_text">© 2025 Smart Tourist Safety | Contact: titanex@gmail.com</p>
+  </footer>
+
+  <!-- Terms and Conditions Modal -->
+  <div id="termsModal" style="
+    display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:9999;
+    background:rgba(24,49,83,0.55); backdrop-filter: blur(2px);
+    align-items:center; justify-content:center;
+  ">
+    <div style="
+      background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+      box-shadow: 0 8px 32px rgba(0,74,173,0.18);
+      border-radius: 24px;
+      max-width: 500px;
+      width:90vw;
+      padding: 36px 28px 32px 28px;
+      position:relative;
+      animation: fadeInUp 0.7s;
+    ">
+      <h2 style="color:#004aad; font-size:1.5em; margin-bottom:18px;">Terms & Conditions</h2>
+      <div style="font-size:1em; color:#222; line-height:1.7; max-height:45vh; overflow-y:auto;">
+        <ol style="padding-left: 20px;">
+          <li><strong>Acceptance of Terms:</strong> By using Smart Tourist Safety, you agree to these Terms & Conditions.</li>
+          <li><strong>Eligibility:</strong> You must be 18+ or have parental consent.</li>
+          <li><strong>Privacy:</strong> Your data is processed for safety and emergency purposes.</li>
+          <li><strong>Usage:</strong> Do not misuse the app or use it for unlawful activities.</li>
+          <li><strong>Safety:</strong> Features assist but do not guarantee absolute safety.</li>
+          <li><strong>Liability:</strong> We are not liable for damages from use or reliance on the app.</li>
+          <li><strong>Intellectual Property:</strong> Content and technology are owned by Smart Tourist Safety.</li>
+          <li><strong>Changes:</strong> Terms may be updated; continued use means acceptance.</li>
+          <li><strong>Contact:</strong> titanex@gmail.com for questions.</li>
+        </ol>
+        <p style="margin-top:18px; color:#004aad; font-weight:600;">
+          Please accept to continue.
+        </p>
+      </div>
+      <div style="margin-top:24px; text-align:right;">
+        <label style="font-size:1em; color:#004aad; font-weight:600; margin-right:12px;">
+          <input type="checkbox" id="termsTick" style="transform:scale(1.3); margin-right:8px;">
+          I accept all Terms & Conditions
+        </label>
+        <button id="acceptTermsBtn" style="
+          background: linear-gradient(90deg,#004aad,#43cea2);
+          color: #fff; font-weight:700; border:none; border-radius:18px;
+          padding: 12px 32px; font-size:1em; cursor:pointer;
+          box-shadow: 0 2px 8px rgba(0,74,173,0.10);
+          transition: background 0.3s;
+        " disabled>Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Full i18n dictionary for English, Hindi, Tamil
+    const translations = {
+      en: {
+        site_title: "Smart Tourist Safety",
+        nav_home: "Home",
+        nav_features: "Features",
+        nav_about: "About Us",
+        nav_contact: "Contact",
+        hero_title: "Safe Journeys Start Here",
+        hero_desc: "AI • Blockchain • Geo-fencing for Tourist Safety",
+        btn_get_started: "Get Started",
+        feature1_title: "Digital Tourist ID",
+        feature1_desc: "Blockchain-secured identity for every traveler.",
+        feature2_title: "Geo-fencing Alerts",
+        feature2_desc: "Stay within safe travel zones, get instant warnings.",
+        feature3_title: "Emergency SOS",
+        feature3_desc: "One-click help with real-time location sharing.",
+        feature4_title: "Real-Time Monitoring",
+        feature4_desc: "Authorities track tourists safely and efficiently.",
+        about_title: "About Us",
+        about_desc: "Smart Tourist Safety is dedicated to ensuring a secure and enjoyable experience for every traveler. We use AI, Blockchain, and Geo-fencing technologies to protect tourists and provide real-time assistance for a safe journey anywhere in the world.",
+        footer_text: "© 2025 Smart Tourist Safety | Contact: titanex@gmail.com"
+      },
+      hi: {
+        site_title: "स्मार्ट टूरिस्ट सुरक्षा",
+        nav_home: "होम",
+        nav_features: "विशेषताएँ",
+        nav_about: "हमारे बारे में",
+        nav_contact: "संपर्क करें",
+        hero_title: "सुरक्षित यात्रा यहाँ से शुरू होती है",
+        hero_desc: "एआई • ब्लॉकचेन • टूरिस्ट सुरक्षा के लिए जियो-फेंसिंग",
+        btn_get_started: "शुरू करें",
+        feature1_title: "डिजिटल टूरिस्ट आईडी",
+        feature1_desc: "हर यात्री के लिए ब्लॉकचेन-सुरक्षित पहचान।",
+        feature2_title: "जियो-फेंसिंग अलर्ट्स",
+        feature2_desc: "सुरक्षित यात्रा क्षेत्रों में रहें, तुरंत चेतावनी पाएं।",
+        feature3_title: "आपातकालीन एसओएस",
+        feature3_desc: "रीयल-टाइम लोकेशन शेयरिंग के साथ एक-क्लिक सहायता।",
+        feature4_title: "रीयल-टाइम मॉनिटरिंग",
+        feature4_desc: "अधिकारियों द्वारा पर्यटकों की सुरक्षित निगरानी।",
+        about_title: "हमारे बारे में",
+        about_desc: "स्मार्ट टूरिस्ट सेफ्टी हर यात्री के लिए सुरक्षित और आनंददायक अनुभव सुनिश्चित करने के लिए समर्पित है। हम एआई, ब्लॉकचेन और जियो-फेंसिंग तकनीकों का उपयोग करते हैं ताकि पर्यटकों की सुरक्षा हो और सुरक्षित यात्रा के लिए रीयल-टाइम सहायता मिल सके।",
+        footer_text: "© 2025 स्मार्ट टूरिस्ट सेफ्टी | संपर्क: titanex@gmail.com"
+      },
+      ta: {
+        site_title: "ஸ்மார்ட் சுற்றுலா பாதுகாப்பு",
+        nav_home: "முகப்பு",
+        nav_features: "அம்சங்கள்",
+        nav_about: "எங்களை பற்றி",
+        nav_contact: "தொடர்பு",
+        hero_title: "பாதுகாப்பான பயணங்கள் இங்கிருந்து துவங்கும்",
+        hero_desc: "ஏஐ • பிளாக்செயின் • சுற்றுலா பாதுகாப்புக்கான ஜியோ-பென்சிங்",
+        btn_get_started: "தொடங்குங்கள்",
+        feature1_title: "டிஜிட்டல் சுற்றுலா ஐடி",
+        feature1_desc: "ஒவ்வொரு பயணிக்கும் பிளாக்செயின் பாதுகாப்பு அடையாளம்.",
+        feature2_title: "ஜியோ-பென்சிங் எச்சரிக்கைகள்",
+        feature2_desc: "பாதுகாப்பான பயண பகுதிகளில் இருங்கள், உடனடி எச்சரிக்கைகள் பெறுங்கள்.",
+        feature3_title: "அவசர எஸ்ஓஎஸ்",
+        feature3_desc: "ஒரு கிளிக்கில் உதவி, நேரடி இடம் பகிர்வு.",
+        feature4_title: "நேரடி கண்காணிப்பு",
+        feature4_desc: "அதிகாரிகள் சுற்றுலாப் பயணிகளை பாதுகாப்பாக கண்காணிக்கின்றனர்.",
+        about_title: "எங்களை பற்றி",
+        about_desc: "ஸ்மார்ட் சுற்றுலா பாதுகாப்பு ஒவ்வொரு பயணிக்கும் பாதுகாப்பான மற்றும் மகிழ்ச்சியான அனுபவத்தை உறுதி செய்ய அர்ப்பணிக்கப்பட்டுள்ளது. உலகம் முழுவதும் பாதுகாப்பான பயணத்திற்கு ஏஐ, பிளாக்செயின் மற்றும் ஜியோ-பென்சிங் தொழில்நுட்பங்களை பயன்படுத்துகிறோம்.",
+        footer_text: "© 2025 ஸ்மார்ட் சுற்றுலா பாதுகாப்பு | தொடர்புக்கு: titanex@gmail.com"
+      }
+    };
+
+    function setLang(lang) {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (translations[lang][key]) el.textContent = translations[lang][key];
+      });
+    }
+    document.getElementById("langSelect").addEventListener("change", function() {
+      setLang(this.value);
+    });
+    setLang("en");
+
+    // Show modal when Get Started is clicked
+    document.querySelector('.btn-get').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('termsModal').style.display = 'flex';
+    });
+
+    // Enable button only if checkbox is ticked
+    document.getElementById('termsTick').addEventListener('change', function() {
+      document.getElementById('acceptTermsBtn').disabled = !this.checked;
+    });
+
+    // Accept terms and continue to next step
+    document.getElementById('acceptTermsBtn').addEventListener('click', function() {
+      document.getElementById('termsModal').style.display = 'none';
+      window.location.href = "/tourist"; // Change this to your next step URL
+    });
+  </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
